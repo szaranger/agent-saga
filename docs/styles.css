@@ -131,12 +131,23 @@ a {
   font: inherit;
 }
 
+.hero-art {
+  margin: 1.4rem auto 0;
+}
+
+.hero-art img {
+  width: 100%;
+  height: auto;
+  border-radius: 1.1rem;
+  background: #f4efe6;
+}
+
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(18rem, 0.95fr);
   gap: clamp(1.5rem, 4vw, 3.5rem);
   align-items: center;
-  padding: clamp(2.4rem, 6vw, 4.8rem) 0 3rem;
+  padding: clamp(1.8rem, 4vw, 3.2rem) 0 3rem;
 }
 
 .kicker {
@@ -457,8 +468,12 @@ li code,
   gap: 1rem;
 }
 
+.docs-art {
+  margin-top: 1.4rem;
+}
+
 .docs-hero {
-  padding: 2.6rem 0 1.4rem;
+  padding: 1.8rem 0 1.4rem;
 }
 
 .docs-body {

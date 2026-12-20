@@ -8,6 +8,13 @@
       name="description"
       content="Deterministic side-effect orchestration, cancellation, and compensating rollbacks for tool-calling agents."
     />
+    <meta property="og:title" content="agent-saga" />
+    <meta
+      property="og:description"
+      content="Deterministic side-effect orchestration, cancellation, and compensating rollbacks for tool-calling agents."
+    />
+    <meta property="og:image" content="https://szaranger.github.io/agent-saga/hero.jpg" />
+    <meta property="og:url" content="https://szaranger.github.io/agent-saga/" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,6 +49,16 @@
     </header>
 
     <main id="content">
+      <figure class="wrap hero-art">
+        <img
+          src="./hero.jpg"
+          srcset="./hero-sm.jpg 720w, ./hero.jpg 1024w"
+          sizes="(max-width: 860px) calc(100vw - 2.2rem), min(70rem, calc(100vw - 4rem))"
+          width="1024"
+          height="576"
+          alt="agent-saga checkout saga: reserve inventory, create order, and charge card, then compensate in reverse if shipping fails. The append-only trace records each effect, and resume reuses completed steps."
+        />
+      </figure>
       <section class="wrap hero">
         <div>
           <p class="kicker">Saga runtime for tool-calling agents</p>
