@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>agent-saga</title>
+    <meta
+      name="description"
+      content="Deterministic side-effect orchestration, cancellation, and compensating rollbacks for tool-calling agents."
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="brand" href="./index.html">
+          <img src="./favicon.svg" alt="" width="28" height="28" />
+          agent-saga
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
+          Menu
+        </button>
+        <nav id="site-nav">
+          <ul class="nav-links" data-nav-links>
+            <li><a href="#examples">Examples</a></li>
+            <li><a href="#usage">Usage</a></li>
+            <li><a href="#api">API</a></li>
+            <li><a href="./docs.html">Docs</a></li>
+            <li><a href="https://www.npmjs.com/package/agent-saga">npm</a></li>
+            <li><a href="https://github.com/szaranger/agent-saga">GitHub</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <section class="wrap hero">
+        <div>
+          <p class="kicker">Saga runtime for tool-calling agents</p>
+          <h1>Effects that can unwind.</h1>
+          <p class="lede">
+            <code>agent-saga</code> records typed effects, retries, cancellation, and LIFO
+            compensating actions on an append-only trace. Failed runs can be inspected,
+            diffed, and resumed without re-spending tokens on completed steps.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#usage">Get started</a>
+            <a class="btn btn-secondary" href="./docs.html">Read the docs</a>
+          </div>
+          <div class="install">
+            <code id="install-cmd">npm install agent-saga</code>
+            <button class="icon-btn" type="button" data-copy="#install-cmd">Copy</button>
+          </div>
+          <ul class="meta-row">
+            <li>Node.js &gt;= 20.19.0</li>
+            <li>Memory or SQLite traces</li>
+            <li>CLI resume with <code>--dry-run</code></li>
+            <li>Apache-2.0</li>
+          </ul>
+        </div>
+
+        <aside class="trace-panel" aria-label="Checkout compensation trace">
+          <div class="trace-head">
+            <strong>run checkout-compensate</strong>
+            <p>LIFO rollback after ship fails</p>
+          </div>
+          <ol class="trace-log" data-trace-log></ol>
+          <div class="trace-actions">
+            <button type="button" data-trace-play>Play checkout</button>
+            <button type="button" data-trace-reset>Reset</button>
+          </div>
+        </aside>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <h2>A small runtime, with explicit failure.</h2>
+          <p class="section-copy">
+            Compensation failures stay <code>compensation_failed</code>. They are never
+            rewritten as <code>completed</code> or <code>compensated</code>.
+          </p>
+          <ul class="feature-list">
+            <li>
+              <h3>Typed effects</h3>
+              <p>
+                Each <code>ctx.effect</code> takes an input, a <code>run</code> function,
+                and an optional <code>compensate</code>. Successful effects unwind in
+                reverse order if a later step throws.
+              </p>
+            </li>
+            <li>
+              <h3>Replay and resume</h3>
+              <p>
+                Pass the same <code>runId</code> to continue a stalled run. Completed
+                steps whose <code>stepId</code> and input hash match are reused from the
+                trace.
+              </p>
+            </li>
+            <li>
+              <h3>Race, fork, cancel</h3>
+              <p>
+                <code>ctx.race</code>, <code>ctx.fork</code>, and <code>ctx.cancel</code>
+                give each effect an <code>AbortSignal</code>. Cancellation is recorded
+                on the trace.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="examples">
+        <div class="wrap">
+          <h2>Five runnable use cases.</h2>
+          <p class="section-copy">
+            The examples import this package, use in-memory fake tools, and cover
+            compensation, retries, race/fork/cancel, SQLite persistence, and CLI resume.
+          </p>
+          <ul class="example-list">
+            <li>
+              <a href="https://github.com/szaranger/agent-saga/blob/main/examples/01-checkout-compensate.ts">
+                <span class="example-id">01</span>
+                <h3>Checkout compensation</h3>
+                <p>Reserve, order, and charge, then LIFO compensation when shipping fails.</p>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/szaranger/agent-saga/blob/main/examples/02-retry-idempotency.ts">
+                <span class="example-id">02</span>
+                <h3>Retry and idempotency</h3>
+                <p>Transient payment retries and reuse of an idempotency key.</p>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/szaranger/agent-saga/blob/main/examples/03-race-providers.ts">
+                <span class="example-id">03</span>
+                <h3>Race providers</h3>
+                <p><code>ctx.race</code> between a fast and slow quote provider.</p>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/szaranger/agent-saga/blob/main/examples/04-fork-cancel.ts">
+                <span class="example-id">04</span>
+                <h3>Fork and cancel</h3>
+                <p><code>ctx.fork</code> a notification and cancel it on timeout.</p>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/szaranger/agent-saga/blob/main/examples/05-sqlite-cli-resume.ts">
+                <span class="example-id">05</span>
+                <h3>SQLite CLI resume</h3>
+                <p>SQLite traces, CLI <code>ps</code> / <code>trace</code> / <code>resume --dry-run</code>, then resume.</p>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/szaranger/agent-saga/tree/main/examples">
+                <span class="example-id">all</span>
+                <h3>Run the suite</h3>
+                <p><code>npm run examples</code> from the repository root.</p>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="usage">
+        <div class="wrap split">
+          <div>
+            <h2>Compensate in reverse.</h2>
+            <p class="section-copy">
+              If a later step throws, successful effects are compensated in reverse
+              order. Each effect can take a retry policy and an idempotency key.
+            </p>
+          </div>
+          <pre><code>import { createSaga, MemoryTraceStore } from "agent-saga";
+
+const saga = createSaga({
+  store: new MemoryTraceStore(),
+  workflowName: "checkout",
+});
+
+const result = await saga.run({
+  input: { sku: "sku_123" },
+  workflow: async (ctx, input) => {
+    const order = await ctx.effect("create-order", {
+      input,
+      run: async ({ input }) => createOrder(input.sku),
+      compensate: async ({ result }) => cancelOrder(result.id),
+    });
+
+    await ctx.effect("charge", {
+      input: { orderId: order.id },
+      idempotencyKey: `charge:${order.id}`,
+      retry: { maxAttempts: 3, backoffMs: 50 },
+      run: async ({ input, signal }) => chargeCard(input.orderId, signal),
+      compensate: async ({ result }) => refund(result.chargeId),
+    });
+
+    return order;
+  },
+});</code></pre>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap split">
+          <div>
+            <h2>Resume from the trace.</h2>
+            <p class="section-copy">
+              Resume stops and quarantines the run on a prior failure, a dispatched
+              effect with no terminal event, or a completed step replayed with a
+              different input hash.
+            </p>
+          </div>
+          <pre><code>const result = await saga.run({
+  runId: "checkout-stalled",
+  input,
+  workflow,
+});
+
+// quarantined_prior_failure
+// zombie_quarantined
+// input_hash_mismatch</code></pre>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap split">
+          <div>
+            <h2>Race, fork, and cancel.</h2>
+            <p class="section-copy">
+              Race returns the first successful branch. Fork returns a handle you can
+              cancel and join. <code>ctx.cancel</code> aborts the run.
+            </p>
+          </div>
+          <pre><code>const winner = await ctx.race([
+  (raceCtx) => raceCtx.effect("provider-a", { input, run: callA }),
+  (raceCtx) => raceCtx.effect("provider-b", { input, run: callB }),
+]);
+
+const handle = ctx.fork("notify", (forkCtx) =>
+  forkCtx.effect("email", { input, run: sendEmail })
+);
+handle.cancel("timeout");
+await handle.join();
+
+ctx.cancel("user aborted");</code></pre>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap split">
+          <div>
+            <h2>SQLite and the CLI.</h2>
+            <p class="section-copy">
+              <code>SqliteTraceStore</code> keeps an append-only <code>saga_traces</code>
+              table and a <code>saga_runs</code> projection. The CLI lists runs, prints
+              traces, and resumes workflows.
+            </p>
+          </div>
+          <pre><code>npm install agent-saga better-sqlite3
+
+agent-saga ps --db ./saga.sqlite --json
+agent-saga trace &lt;runId&gt; --db ./saga.sqlite --json
+agent-saga resume &lt;runId&gt; --db ./saga.sqlite \
+  --workflow ./workflow.mjs --dry-run --json</code></pre>
+        </div>
+      </section>
+
+      <section class="section" id="api">
+        <div class="wrap">
+          <h2>Small surface area.</h2>
+          <p class="section-copy">
+            Core runner, optional SQLite store, and a CLI. Full signatures live in the
+            <a href="./docs.html">docs</a>.
+          </p>
+          <ul class="api-list">
+            <li>
+              <strong>createSaga(options)</strong>
+              <p>Creates a runner bound to a trace store and workflow name.</p>
+            </li>
+            <li>
+              <strong>saga.run(options)</strong>
+              <p>Runs or resumes a workflow and returns status, result, or error.</p>
+            </li>
+            <li>
+              <strong>ctx.effect(stepId, definition)</strong>
+              <p>Dispatches a typed side effect with optional retry, idempotency, and compensation.</p>
+            </li>
+            <li>
+              <strong>ctx.race(tasks)</strong>
+              <p>Runs tasks concurrently and returns the first successful result.</p>
+            </li>
+            <li>
+              <strong>ctx.fork(stepId, work)</strong>
+              <p>Starts nested work and returns a handle with <code>cancel</code> and <code>join</code>.</p>
+            </li>
+            <li>
+              <strong>ctx.cancel(reason?)</strong>
+              <p>Aborts the run and records cancellation on the trace.</p>
+            </li>
+            <li>
+              <strong>MemoryTraceStore</strong>
+              <p>In-process append-only store with the same run queries as SQLite.</p>
+            </li>
+            <li>
+              <strong>SqliteTraceStore</strong>
+              <p>Durable store from <code>agent-saga/sqlite</code>. Requires optional <code>better-sqlite3</code>.</p>
+            </li>
+            <li>
+              <strong>agent-saga ps | trace | resume</strong>
+              <p>Inspect and resume SQLite-backed runs. <code>--json</code> and <code>--dry-run</code> are supported.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-row">
+        <p>Apache-2.0 © Sean Amarasinghe</p>
+        <nav>
+          <a href="https://github.com/szaranger/agent-saga">GitHub</a>
+          <a href="https://www.npmjs.com/package/agent-saga">npm</a>
+          <a href="./docs.html">Docs</a>
+        </nav>
+      </div>
+    </footer>
+    <script src="./site.js"></script>
+  </body>
+</html>

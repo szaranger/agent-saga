@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Docs · agent-saga</title>
+    <meta
+      name="description"
+      content="API, replay rules, SQLite store, and CLI for agent-saga."
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="brand" href="./index.html">
+          <img src="./favicon.svg" alt="" width="28" height="28" />
+          agent-saga
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
+          Menu
+        </button>
+        <nav id="site-nav">
+          <ul class="nav-links" data-nav-links>
+            <li><a href="./index.html#examples">Examples</a></li>
+            <li><a href="./index.html#usage">Usage</a></li>
+            <li><a href="./index.html#api">API</a></li>
+            <li><a href="./docs.html" aria-current="page">Docs</a></li>
+            <li><a href="https://www.npmjs.com/package/agent-saga">npm</a></li>
+            <li><a href="https://github.com/szaranger/agent-saga">GitHub</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content" class="wrap docs-body">
+      <section class="docs-hero">
+        <p class="kicker">Reference</p>
+        <h1>Docs</h1>
+        <p class="lede">
+          Deterministic side-effect orchestration, cancellation, and compensating
+          rollbacks for tool-calling agents. Requires Node.js <code>&gt;= 20.19.0</code>.
+        </p>
+      </section>
+
+      <h2>Install</h2>
+      <pre><code>npm install agent-saga
+npm install agent-saga better-sqlite3</code></pre>
+
+      <h2>Create a saga</h2>
+      <p>
+        <code>createSaga({ store, workflowName })</code> returns a runner.
+        <code>MemoryTraceStore</code> is in-process. <code>SqliteTraceStore</code> is
+        imported from <code>agent-saga/sqlite</code>.
+      </p>
+      <pre><code>import { createSaga, MemoryTraceStore } from "agent-saga";
+import { SqliteTraceStore } from "agent-saga/sqlite";
+
+const memory = createSaga({
+  store: new MemoryTraceStore(),
+  workflowName: "checkout",
+});
+
+const durable = createSaga({
+  store: new SqliteTraceStore("./saga.sqlite"),
+  workflowName: "checkout",
+});</code></pre>
+
+      <h2>Run a workflow</h2>
+      <p>
+        <code>saga.run({ input, workflow, runId?, signal? })</code> returns
+        <code>{ runId, status, result?, error? }</code>. Status is one of
+        <code>running</code>, <code>completed</code>, <code>compensated</code>,
+        <code>compensation_failed</code>, or <code>quarantined</code>.
+      </p>
+
+      <h3>ctx.effect(stepId, definition)</h3>
+      <p>Definition fields:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>input</code></td>
+              <td>Value hashed for replay matching.</td>
+            </tr>
+            <tr>
+              <td><code>run</code></td>
+              <td>Async work. Receives <code>input</code>, <code>signal</code>, <code>attempt</code>, and <code>stepId</code>.</td>
+            </tr>
+            <tr>
+              <td><code>compensate</code></td>
+              <td>Optional undo. Receives the original input and successful result.</td>
+            </tr>
+            <tr>
+              <td><code>idempotencyKey</code></td>
+              <td>Reuse a prior successful result for the same key.</td>
+            </tr>
+            <tr>
+              <td><code>retry</code></td>
+              <td><code>maxAttempts</code>, <code>backoffMs</code>, and optional <code>retryOn</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Throw <code>TransientError</code> from a tool when the attempt should be retried.
+        Compensation failures stay <code>compensation_failed</code>.
+      </p>
+
+      <h3>ctx.race, ctx.fork, ctx.cancel</h3>
+      <pre><code>const winner = await ctx.race([
+  (raceCtx) => raceCtx.effect("provider-a", { input, run: callA }),
+  (raceCtx) => raceCtx.effect("provider-b", { input, run: callB }),
+]);
+
+const handle = ctx.fork("notify", (forkCtx) =>
+  forkCtx.effect("email", { input, run: sendEmail })
+);
+handle.cancel("timeout");
+await handle.join();
+
+ctx.cancel("user aborted");</code></pre>
+
+      <h2>Replay and resume</h2>
+      <p>
+        Pass the same <code>runId</code> to continue a stalled run. Completed steps
+        whose <code>stepId</code> and input hash match are reused from the trace. The
+        effect body is not invoked again.
+      </p>
+      <p>Resume stops and quarantines the run when:</p>
+      <ul>
+        <li>a prior effect failed (<code>quarantined_prior_failure</code>)</li>
+        <li>an effect was dispatched with no terminal event (<code>zombie_quarantined</code>)</li>
+        <li>a completed step is replayed with a different input hash (<code>input_hash_mismatch</code>)</li>
+      </ul>
+      <p>
+        Completed runs return the stored result. Quarantined, compensated, and
+        compensation-failed runs are left unchanged.
+      </p>
+      <p>
+        <code>saga.inspect(runId)</code> reports completed, pending, and failed steps
+        without appending events.
+      </p>
+
+      <h2>Trace events</h2>
+      <p>
+        Every effect input, decision, cancellation signal, and compensation is recorded
+        as an append-only event: <code>RUN_STARTED</code>, <code>EFFECT_DISPATCHED</code>,
+        <code>EFFECT_SUCCEEDED</code>, <code>EFFECT_FAILED</code>,
+        <code>COMPENSATION_*</code>, <code>REPLAY_DIVERGENCE</code>,
+        <code>RUN_ABORTED</code>, and <code>RUN_COMPLETED</code>.
+      </p>
+
+      <h2>SQLite</h2>
+      <p>
+        <code>SqliteTraceStore</code> keeps an append-only <code>saga_traces</code> table
+        and a <code>saga_runs</code> projection for listing, quarantine, compensation
+        failure, and stalled-run queries.
+      </p>
+
+      <h2>CLI</h2>
+      <pre><code>agent-saga ps --db ./saga.sqlite --json
+agent-saga trace &lt;runId&gt; --db ./saga.sqlite --json
+agent-saga resume &lt;runId&gt; --db ./saga.sqlite --workflow ./workflow.mjs --dry-run --json
+agent-saga resume &lt;runId&gt; --db ./saga.sqlite --workflow ./workflow.mjs</code></pre>
+      <p>
+        The workflow module must export <code>workflow(ctx, input)</code> or a default
+        function. Optional exports: <code>workflowName</code>, <code>input</code>.
+        <code>--dry-run</code> inspects the trace and does not append events.
+        <code>--json</code> is supported on <code>ps</code>, <code>trace</code>, and
+        <code>resume</code>.
+      </p>
+      <pre><code>import { main } from "agent-saga/cli";
+await main(["ps", "--db", "./saga.sqlite", "--json"]);</code></pre>
+
+      <h2>Subpath exports</h2>
+      <ul>
+        <li><code>agent-saga</code>: core runner, replay engine, and compensation helpers.</li>
+        <li><code>agent-saga/sqlite</code>: <code>SqliteTraceStore</code>.</li>
+        <li><code>agent-saga/cli</code>: CLI and programmatic <code>main</code>.</li>
+      </ul>
+
+      <h2>Examples</h2>
+      <p>
+        Runnable use cases live in
+        <a href="https://github.com/szaranger/agent-saga/tree/main/examples">examples/</a>.
+        From the repository root: <code>npm run examples</code>.
+      </p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-row">
+        <p>Apache-2.0 © Sean Amarasinghe</p>
+        <nav>
+          <a href="https://github.com/szaranger/agent-saga">GitHub</a>
+          <a href="./index.html">Home</a>
+        </nav>
+      </div>
+    </footer>
+    <script src="./site.js"></script>
+  </body>
+</html>

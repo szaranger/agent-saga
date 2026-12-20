@@ -18,6 +18,16 @@ npm install agent-saga better-sqlite3
 
 Requires Node.js `>= 20.19.0`.
 
+## Website
+
+The project site lives in [`docs/`](docs/). After GitHub Pages is enabled for this repository (source: GitHub Actions), it is published at [https://szaranger.github.io/agent-saga/](https://szaranger.github.io/agent-saga/).
+
+Preview locally:
+
+```bash
+python3 -m http.server 4173 --directory docs
+```
+
 ## Quick start
 
 ```ts
