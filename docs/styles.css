@@ -438,9 +438,14 @@ li code,
 .lede code,
 .section-copy code,
 .api-list code,
-.docs-body code {
+.docs-body :not(pre) > code {
   background: color-mix(in srgb, var(--paper-2) 80%, white);
   padding: 0.05rem 0.28rem;
+}
+
+pre code {
+  background: transparent;
+  padding: 0;
 }
 
 .api-list strong {
