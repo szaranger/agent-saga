@@ -3,11 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Docs · agent-saga</title>
+    <title>Docs · Agent Saga</title>
     <meta
       name="description"
       content="API, replay rules, SQLite store, and CLI for agent-saga."
     />
+    <meta name="theme-color" content="#dce6e1" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,7 +24,7 @@
       <div class="wrap nav">
         <a class="brand" href="./index.html">
           <img src="./favicon.svg" alt="" width="28" height="28" />
-          agent-saga
+          Agent Saga
         </a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
           Menu
@@ -46,9 +47,11 @@
         <img
           src="./hero-sm.jpg"
           srcset="./hero-sm.jpg 720w, ./hero.jpg 1024w"
-          sizes="(max-width: 860px) calc(100vw - 2.2rem), min(70rem, calc(100vw - 4rem))"
+          sizes="(max-width: 860px) calc(100vw - 2.2rem), min(72rem, calc(100vw - 4.5rem))"
           width="720"
           height="406"
+          decoding="async"
+          loading="lazy"
           alt="agent-saga checkout saga: forward effects, LIFO compensation, append-only trace, and resume from completed steps."
         />
       </figure>
@@ -62,8 +65,8 @@
       </section>
 
       <h2>Install</h2>
-      <pre><code>npm install agent-saga
-npm install agent-saga better-sqlite3</code></pre>
+      <pre><code><span class="tok-shell-cmd">npm</span> install agent-saga
+<span class="tok-shell-cmd">npm</span> install agent-saga better-sqlite3</code></pre>
 
       <h2>Create a saga</h2>
       <p>
@@ -71,17 +74,17 @@ npm install agent-saga better-sqlite3</code></pre>
         <code>MemoryTraceStore</code> is in-process. <code>SqliteTraceStore</code> is
         imported from <code>agent-saga/sqlite</code>.
       </p>
-      <pre><code>import { createSaga, MemoryTraceStore } from "agent-saga";
-import { SqliteTraceStore } from "agent-saga/sqlite";
+      <pre><code><span class="tok-keyword">import</span> { <span class="tok-type">createSaga</span>, <span class="tok-type">MemoryTraceStore</span> } <span class="tok-keyword">from</span> <span class="tok-str">"agent-saga"</span>;
+<span class="tok-keyword">import</span> { <span class="tok-type">SqliteTraceStore</span> } <span class="tok-keyword">from</span> <span class="tok-str">"agent-saga/sqlite"</span>;
 
-const memory = createSaga({
-  store: new MemoryTraceStore(),
-  workflowName: "checkout",
+<span class="tok-keyword">const</span> memory = <span class="tok-fn">createSaga</span>({
+  <span class="tok-prop">store</span>: <span class="tok-keyword">new</span> <span class="tok-fn">MemoryTraceStore</span>(),
+  <span class="tok-prop">workflowName</span>: <span class="tok-str">"checkout"</span>,
 });
 
-const durable = createSaga({
-  store: new SqliteTraceStore("./saga.sqlite"),
-  workflowName: "checkout",
+<span class="tok-keyword">const</span> durable = <span class="tok-fn">createSaga</span>({
+  <span class="tok-prop">store</span>: <span class="tok-keyword">new</span> <span class="tok-fn">SqliteTraceStore</span>(<span class="tok-str">"./saga.sqlite"</span>),
+  <span class="tok-prop">workflowName</span>: <span class="tok-str">"checkout"</span>,
 });</code></pre>
 
       <h2>Run a workflow</h2>
@@ -132,18 +135,18 @@ const durable = createSaga({
       </p>
 
       <h3>ctx.race, ctx.fork, ctx.cancel</h3>
-      <pre><code>const winner = await ctx.race([
-  (raceCtx) => raceCtx.effect("provider-a", { input, run: callA }),
-  (raceCtx) => raceCtx.effect("provider-b", { input, run: callB }),
+      <pre><code><span class="tok-keyword">const</span> winner = <span class="tok-keyword">await</span> ctx.<span class="tok-fn">race</span>([
+  (raceCtx) =&gt; raceCtx.<span class="tok-fn">effect</span>(<span class="tok-str">"provider-a"</span>, { <span class="tok-prop">input</span>, <span class="tok-prop">run</span>: callA }),
+  (raceCtx) =&gt; raceCtx.<span class="tok-fn">effect</span>(<span class="tok-str">"provider-b"</span>, { <span class="tok-prop">input</span>, <span class="tok-prop">run</span>: callB }),
 ]);
 
-const handle = ctx.fork("notify", (forkCtx) =>
-  forkCtx.effect("email", { input, run: sendEmail })
+<span class="tok-keyword">const</span> handle = ctx.<span class="tok-fn">fork</span>(<span class="tok-str">"notify"</span>, (forkCtx) =&gt;
+  forkCtx.<span class="tok-fn">effect</span>(<span class="tok-str">"email"</span>, { <span class="tok-prop">input</span>, <span class="tok-prop">run</span>: sendEmail })
 );
-handle.cancel("timeout");
-await handle.join();
+handle.<span class="tok-fn">cancel</span>(<span class="tok-str">"timeout"</span>);
+<span class="tok-keyword">await</span> handle.<span class="tok-fn">join</span>();
 
-ctx.cancel("user aborted");</code></pre>
+ctx.<span class="tok-fn">cancel</span>(<span class="tok-str">"user aborted"</span>);</code></pre>
 
       <h2>Replay and resume</h2>
       <p>
@@ -183,10 +186,10 @@ ctx.cancel("user aborted");</code></pre>
       </p>
 
       <h2>CLI</h2>
-      <pre><code>agent-saga ps --db ./saga.sqlite --json
-agent-saga trace &lt;runId&gt; --db ./saga.sqlite --json
-agent-saga resume &lt;runId&gt; --db ./saga.sqlite --workflow ./workflow.mjs --dry-run --json
-agent-saga resume &lt;runId&gt; --db ./saga.sqlite --workflow ./workflow.mjs</code></pre>
+      <pre><code><span class="tok-shell-cmd">agent-saga</span> ps <span class="tok-shell-flag">--db</span> <span class="tok-shell-arg">./saga.sqlite</span> <span class="tok-shell-flag">--json</span>
+<span class="tok-shell-cmd">agent-saga</span> trace <span class="tok-dim">&lt;runId&gt;</span> <span class="tok-shell-flag">--db</span> <span class="tok-shell-arg">./saga.sqlite</span> <span class="tok-shell-flag">--json</span>
+<span class="tok-shell-cmd">agent-saga</span> resume <span class="tok-dim">&lt;runId&gt;</span> <span class="tok-shell-flag">--db</span> <span class="tok-shell-arg">./saga.sqlite</span> <span class="tok-shell-flag">--workflow</span> <span class="tok-shell-arg">./workflow.mjs</span> <span class="tok-shell-flag">--dry-run</span> <span class="tok-shell-flag">--json</span>
+<span class="tok-shell-cmd">agent-saga</span> resume <span class="tok-dim">&lt;runId&gt;</span> <span class="tok-shell-flag">--db</span> <span class="tok-shell-arg">./saga.sqlite</span> <span class="tok-shell-flag">--workflow</span> <span class="tok-shell-arg">./workflow.mjs</span></code></pre>
       <p>
         The workflow module must export <code>workflow(ctx, input)</code> or a default
         function. Optional exports: <code>workflowName</code>, <code>input</code>.
@@ -194,8 +197,8 @@ agent-saga resume &lt;runId&gt; --db ./saga.sqlite --workflow ./workflow.mjs</co
         <code>--json</code> is supported on <code>ps</code>, <code>trace</code>, and
         <code>resume</code>.
       </p>
-      <pre><code>import { main } from "agent-saga/cli";
-await main(["ps", "--db", "./saga.sqlite", "--json"]);</code></pre>
+      <pre><code><span class="tok-keyword">import</span> { <span class="tok-type">main</span> } <span class="tok-keyword">from</span> <span class="tok-str">"agent-saga/cli"</span>;
+<span class="tok-keyword">await</span> <span class="tok-fn">main</span>([<span class="tok-str">"ps"</span>, <span class="tok-str">"--db"</span>, <span class="tok-str">"./saga.sqlite"</span>, <span class="tok-str">"--json"</span>]);</code></pre>
 
       <h2>Subpath exports</h2>
       <ul>

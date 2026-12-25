@@ -1,5 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="7" fill="#12201b"/>
-  <path d="M8 10h16M8 16h16M8 22h10" stroke="#d8e0dc" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M22 19.5 18.5 22 22 24.5" stroke="#d4784a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="bg" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2a4a40"/>
+      <stop offset="45%" stop-color="#162b25"/>
+      <stop offset="100%" stop-color="#0c1714"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="6" y1="3" x2="20" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7fd9b8" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#7fd9b8" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="trace" x1="8" y1="10" x2="24" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2f8f5"/>
+      <stop offset="100%" stop-color="#a9c9bc"/>
+    </linearGradient>
+    <linearGradient id="arrow" x1="18" y1="19" x2="24" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffb088"/>
+      <stop offset="100%" stop-color="#e06a45"/>
+    </linearGradient>
+    <filter id="glow" x="-10%" y="-10%" width="130%" height="140%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="0.6" stdDeviation="0.6" flood-color="#7fd9b8" flood-opacity="0.25"/>
+    </filter>
+    <filter id="arrowGlow" x="-20%" y="-20%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="0.4" stdDeviation="0.7" flood-color="#ff9a6a" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Base -->
+  <rect width="32" height="32" rx="7" fill="url(#bg)"/>
+  <!-- Subtle inner edge -->
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6.4" stroke="url(#edge)" stroke-width="1"/>
+  <!-- Gloss highlight -->
+  <path d="M7 1.5H25C28.0376 1.5 30.5 3.96243 30.5 7V14.5C26.5 17.2 20.8 18.8 16 18.8C11.2 18.8 5.5 17.2 1.5 14.5V7C1.5 3.96243 3.96243 1.5 7 1.5Z" fill="url(#shine)"/>
+
+  <!-- Trace lines -->
+  <g filter="url(#glow)" stroke="url(#trace)" stroke-width="2.15" stroke-linecap="round">
+    <path d="M8.2 10.2h15.6"/>
+    <path d="M8.2 16h15.6" opacity="0.92"/>
+    <path d="M8.2 21.8h9.2" opacity="0.78"/>
+  </g>
+
+  <!-- Rollback arrow -->
+  <g filter="url(#arrowGlow)">
+    <path d="M22.4 19.2 18.7 22 22.4 24.8" stroke="url(#arrow)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Tiny sparkle -->
+  <circle cx="24.6" cy="7.4" r="0.9" fill="#ffffff" fill-opacity="0.85"/>
+  <circle cx="26.2" cy="9.1" r="0.45" fill="#ffffff" fill-opacity="0.55"/>
 </svg>

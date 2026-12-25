@@ -3,12 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>agent-saga</title>
+    <title>Agent Saga — Effects that can unwind</title>
     <meta
       name="description"
       content="Deterministic side-effect orchestration, cancellation, and compensating rollbacks for tool-calling agents."
     />
-    <meta property="og:title" content="agent-saga" />
+    <meta name="theme-color" content="#dce6e1" />
+    <meta property="og:title" content="Agent Saga" />
     <meta
       property="og:description"
       content="Deterministic side-effect orchestration, cancellation, and compensating rollbacks for tool-calling agents."
@@ -30,7 +31,7 @@
       <div class="wrap nav">
         <a class="brand" href="./index.html">
           <img src="./favicon.svg" alt="" width="28" height="28" />
-          agent-saga
+          Agent Saga
         </a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
           Menu
@@ -49,16 +50,6 @@
     </header>
 
     <main id="content">
-      <figure class="wrap hero-art">
-        <img
-          src="./hero.jpg"
-          srcset="./hero-sm.jpg 720w, ./hero.jpg 1024w"
-          sizes="(max-width: 860px) calc(100vw - 2.2rem), min(70rem, calc(100vw - 4rem))"
-          width="1024"
-          height="576"
-          alt="agent-saga checkout saga: reserve inventory, create order, and charge card, then compensate in reverse if shipping fails. The append-only trace records each effect, and resume reuses completed steps."
-        />
-      </figure>
       <section class="wrap hero">
         <div>
           <p class="kicker">Saga runtime for tool-calling agents</p>
@@ -96,6 +87,19 @@
           </div>
         </aside>
       </section>
+
+      <figure class="wrap hero-art">
+        <img
+          src="./hero.jpg"
+          srcset="./hero-sm.jpg 720w, ./hero.jpg 1024w"
+          sizes="(max-width: 860px) calc(100vw - 2.2rem), min(72rem, calc(100vw - 4.5rem))"
+          width="1024"
+          height="576"
+          decoding="async"
+          fetchpriority="high"
+          alt="agent-saga checkout saga: reserve inventory, create order, and charge card, then compensate in reverse if shipping fails. The append-only trace records each effect, and resume reuses completed steps."
+        />
+      </figure>
 
       <section class="section">
         <div class="wrap">
@@ -196,31 +200,31 @@
               order. Each effect can take a retry policy and an idempotency key.
             </p>
           </div>
-          <pre><code>import { createSaga, MemoryTraceStore } from "agent-saga";
+          <pre><code><span class="tok-keyword">import</span> { <span class="tok-type">createSaga</span>, <span class="tok-type">MemoryTraceStore</span> } <span class="tok-keyword">from</span> <span class="tok-str">"agent-saga"</span>;
 
-const saga = createSaga({
-  store: new MemoryTraceStore(),
-  workflowName: "checkout",
+<span class="tok-keyword">const</span> saga = <span class="tok-fn">createSaga</span>({
+  <span class="tok-prop">store</span>: <span class="tok-keyword">new</span> <span class="tok-fn">MemoryTraceStore</span>(),
+  <span class="tok-prop">workflowName</span>: <span class="tok-str">"checkout"</span>,
 });
 
-const result = await saga.run({
-  input: { sku: "sku_123" },
-  workflow: async (ctx, input) => {
-    const order = await ctx.effect("create-order", {
-      input,
-      run: async ({ input }) => createOrder(input.sku),
-      compensate: async ({ result }) => cancelOrder(result.id),
+<span class="tok-keyword">const</span> result = <span class="tok-keyword">await</span> saga.<span class="tok-fn">run</span>({
+  <span class="tok-prop">input</span>: { <span class="tok-prop">sku</span>: <span class="tok-str">"sku_123"</span> },
+  <span class="tok-fn">workflow</span>: <span class="tok-keyword">async</span> (ctx, input) =&gt; {
+    <span class="tok-keyword">const</span> order = <span class="tok-keyword">await</span> ctx.<span class="tok-fn">effect</span>(<span class="tok-str">"create-order"</span>, {
+      <span class="tok-prop">input</span>,
+      <span class="tok-fn">run</span>: <span class="tok-keyword">async</span> ({ input }) =&gt; <span class="tok-fn">createOrder</span>(input.sku),
+      <span class="tok-fn">compensate</span>: <span class="tok-keyword">async</span> ({ result }) =&gt; <span class="tok-fn">cancelOrder</span>(result.id),
     });
 
-    await ctx.effect("charge", {
-      input: { orderId: order.id },
-      idempotencyKey: `charge:${order.id}`,
-      retry: { maxAttempts: 3, backoffMs: 50 },
-      run: async ({ input, signal }) => chargeCard(input.orderId, signal),
-      compensate: async ({ result }) => refund(result.chargeId),
+    <span class="tok-keyword">await</span> ctx.<span class="tok-fn">effect</span>(<span class="tok-str">"charge"</span>, {
+      <span class="tok-prop">input</span>: { <span class="tok-prop">orderId</span>: order.id },
+      <span class="tok-prop">idempotencyKey</span>: <span class="tok-str">`charge:${<span class="tok-prop">order.id</span>}`</span>,
+      <span class="tok-prop">retry</span>: { <span class="tok-prop">maxAttempts</span>: <span class="tok-num">3</span>, <span class="tok-prop">backoffMs</span>: <span class="tok-num">50</span> },
+      <span class="tok-fn">run</span>: <span class="tok-keyword">async</span> ({ input, signal }) =&gt; <span class="tok-fn">chargeCard</span>(input.orderId, signal),
+      <span class="tok-fn">compensate</span>: <span class="tok-keyword">async</span> ({ result }) =&gt; <span class="tok-fn">refund</span>(result.chargeId),
     });
 
-    return order;
+    <span class="tok-keyword">return</span> order;
   },
 });</code></pre>
         </div>
@@ -236,15 +240,15 @@ const result = await saga.run({
               different input hash.
             </p>
           </div>
-          <pre><code>const result = await saga.run({
-  runId: "checkout-stalled",
+          <pre><code><span class="tok-keyword">const</span> result = <span class="tok-keyword">await</span> saga.<span class="tok-fn">run</span>({
+  <span class="tok-prop">runId</span>: <span class="tok-str">"checkout-stalled"</span>,
   input,
   workflow,
 });
 
-// quarantined_prior_failure
-// zombie_quarantined
-// input_hash_mismatch</code></pre>
+<span class="tok-comment">// quarantined_prior_failure</span>
+<span class="tok-comment">// zombie_quarantined</span>
+<span class="tok-comment">// input_hash_mismatch</span></code></pre>
         </div>
       </section>
 
@@ -257,18 +261,18 @@ const result = await saga.run({
               cancel and join. <code>ctx.cancel</code> aborts the run.
             </p>
           </div>
-          <pre><code>const winner = await ctx.race([
-  (raceCtx) => raceCtx.effect("provider-a", { input, run: callA }),
-  (raceCtx) => raceCtx.effect("provider-b", { input, run: callB }),
+          <pre><code><span class="tok-keyword">const</span> winner = <span class="tok-keyword">await</span> ctx.<span class="tok-fn">race</span>([
+  (raceCtx) =&gt; raceCtx.<span class="tok-fn">effect</span>(<span class="tok-str">"provider-a"</span>, { <span class="tok-prop">input</span>, <span class="tok-prop">run</span>: callA }),
+  (raceCtx) =&gt; raceCtx.<span class="tok-fn">effect</span>(<span class="tok-str">"provider-b"</span>, { <span class="tok-prop">input</span>, <span class="tok-prop">run</span>: callB }),
 ]);
 
-const handle = ctx.fork("notify", (forkCtx) =>
-  forkCtx.effect("email", { input, run: sendEmail })
+<span class="tok-keyword">const</span> handle = ctx.<span class="tok-fn">fork</span>(<span class="tok-str">"notify"</span>, (forkCtx) =&gt;
+  forkCtx.<span class="tok-fn">effect</span>(<span class="tok-str">"email"</span>, { <span class="tok-prop">input</span>, <span class="tok-prop">run</span>: sendEmail })
 );
-handle.cancel("timeout");
-await handle.join();
+handle.<span class="tok-fn">cancel</span>(<span class="tok-str">"timeout"</span>);
+<span class="tok-keyword">await</span> handle.<span class="tok-fn">join</span>();
 
-ctx.cancel("user aborted");</code></pre>
+ctx.<span class="tok-fn">cancel</span>(<span class="tok-str">"user aborted"</span>);</code></pre>
         </div>
       </section>
 
@@ -282,12 +286,12 @@ ctx.cancel("user aborted");</code></pre>
               traces, and resumes workflows.
             </p>
           </div>
-          <pre><code>npm install agent-saga better-sqlite3
+          <pre><code><span class="tok-shell-cmd">npm</span> install agent-saga better-sqlite3
 
-agent-saga ps --db ./saga.sqlite --json
-agent-saga trace &lt;runId&gt; --db ./saga.sqlite --json
-agent-saga resume &lt;runId&gt; --db ./saga.sqlite \
-  --workflow ./workflow.mjs --dry-run --json</code></pre>
+<span class="tok-shell-cmd">agent-saga</span> ps <span class="tok-shell-flag">--db</span> <span class="tok-shell-arg">./saga.sqlite</span> <span class="tok-shell-flag">--json</span>
+<span class="tok-shell-cmd">agent-saga</span> trace <span class="tok-dim">&lt;runId&gt;</span> <span class="tok-shell-flag">--db</span> <span class="tok-shell-arg">./saga.sqlite</span> <span class="tok-shell-flag">--json</span>
+<span class="tok-shell-cmd">agent-saga</span> resume <span class="tok-dim">&lt;runId&gt;</span> <span class="tok-shell-flag">--db</span> <span class="tok-shell-arg">./saga.sqlite</span> \
+  <span class="tok-shell-flag">--workflow</span> <span class="tok-shell-arg">./workflow.mjs</span> <span class="tok-shell-flag">--dry-run</span> <span class="tok-shell-flag">--json</span></code></pre>
         </div>
       </section>
 
